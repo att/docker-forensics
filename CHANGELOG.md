@@ -1,9 +1,17 @@
 # Change Log
 This file will be used to document notable changes
 
+## 2026-12-01
+### Changed
+- Corrected the Python 3.15+ os.statx support so it actually works @clausing
+
+## 2026-09-01
+### Changed
+- Add support for os.statx in Python 3.15+ @clausing
+
 ## 2025-02-13
 ### Changed
-- Fixed error in handling of soft-links
+- Fixed error in handling of soft-links @clausing
 
 ## 2024-12-30
 ### Changed

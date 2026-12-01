@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 #
 # Author:  Jim Clausing
-# Date:    2026-09-01
-# Version: 1.6.2
+# Date:    2026-12-01
+# Version: 1.6.3
 #
 # Desc: rewrite of the sleithkit mac-robber in Python
 # Unlinke the TSK version, this one can actually includes the MD5 & inode number
@@ -43,7 +43,7 @@ else:
     else:
         have_statx = True
 
-__version_info__ = (1, 6, 2)
+__version_info__ = (1, 6, 3)
 __version__ = ".".join(map(str, __version_info__))
 
 
@@ -134,11 +134,18 @@ def process_item(dirpath, item):
         ctime = "{:17.6f}".format(status.st_ctime)
     if have_statx:
         try:
-            if sys.version_info >= (3, 15):
-                btime = "{:17.6f}".format(os.statx(fname).stx_btime)
+            if sys.version_info < (3, 15):
+                btime = "{:10.0f}".format(statx.statx(fname, follow_symlinks=False).btime)
             else:
-                btime = "{:17.6f}".format(statx.statx(fname).btime)
+                stx = os.statx(fname, os.STATX_BTIME, follow_symlinks=False)
+                btime = "{:10.0f}".format(stx.stx_btime) if stx.stx_mask & os.STATX_BTIME else 0
         except TypeError:
+            btime = 0
+        except OSError as err:
+            # python 3.15 os.statx() raises ENOENT on dangling symlinks even with
+            # follow_symlinks=False; that is expected, so only warn for anything else
+            if not os.path.islink(fname):
+                print(f"Warning: no birth time for {fname}: {err.strerror}", file=sys.stderr)
             btime = 0
     else:
         btime = 0
